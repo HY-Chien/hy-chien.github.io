@@ -16,7 +16,7 @@ document.querySelector('#year').textContent = new Date().getFullYear();
 // 預留圖檔：放入指定路徑後，圖片將自動取代佔位文字。
 document.querySelectorAll('[data-image]').forEach(frame => {
   const img = new Image();
-  img.alt = frame.querySelector('small').textContent.replace('預留區','');
+  img.alt = (frame.querySelector('small')?.textContent || '圖片').replace('預留區','');
   img.onload = () => { frame.replaceChildren(img); };
   img.src = frame.dataset.image;
 });
@@ -26,3 +26,16 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   }), {threshold:.12});
   document.querySelectorAll('.section-head,.project,.timeline,.skills,.certificate').forEach(el => observer.observe(el));
 }
+
+// Highlight the section currently in view.
+const sectionLinks = [...links.querySelectorAll('a')];
+function updateNav() {
+  let active = sectionLinks[0];
+  for (const link of sectionLinks) {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target && target.getBoundingClientRect().top <= 145) active = link;
+  }
+  sectionLinks.forEach(link => { if (link === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+}
+window.addEventListener('scroll', updateNav, { passive: true });
+updateNav();
